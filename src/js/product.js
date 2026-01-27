@@ -1,20 +1,87 @@
-import { setLocalStorage, getLocalStorage } from "./utils.mjs";
-import ProductData from "./ProductData.mjs";
+import {
+  setLocalStorage,
+  getLocalStorage,
+  getParam,
+  qs,
+  updateCartCount,
+} from './utils.mjs';
+import ProductData from './ProductData.mjs';
 
-const dataSource = new ProductData("tents");
+const dataSource = new ProductData('tents');
 
 function addProductToCart(product) {
-  const cart = getLocalStorage("so-cart") || [];
+  const cart = getLocalStorage('so-cart') || [];
   cart.push(product);
-  setLocalStorage("so-cart", cart);
-}
-// add to cart button event handler
-async function addToCartHandler(e) {
-  const product = await dataSource.findProductById(e.target.dataset.id);
-  addProductToCart(product);
+  setLocalStorage('so-cart', cart);
+  updateCartCount();
+  showCartNotification();
 }
 
-// add listener to Add to Cart button
-document
-  .getElementById("addToCart")
-  .addEventListener("click", addToCartHandler);
+function showCartNotification() {
+  const btn = document.getElementById('addToCart');
+  const originalText = btn.textContent;
+  btn.textContent = 'Added to Cart!';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }, 2000);
+}
+
+function productDetailsTemplate(product) {
+  return `<div class="product-detail">
+    <h3>${product.Brand.Name}</h3>
+    <h2 class="divider">${product.NameWithoutBrand}</h2>
+    <img class="divider" src="${product.Image}" alt="${product.Name}" />
+    <p class="product-card__price">$${product.FinalPrice}</p>
+    <p class="product__color">${product.Colors[0].ColorName}</p>
+    <p class="product__description">${product.DescriptionHtmlSimple}</p>
+    <div class="product-detail__add">
+      <button id="addToCart" data-id="${product.Id}">Add to Cart</button>
+    </div>
+  </div>`;
+}
+
+async function addToCartHandler(e) {
+  try {
+    const product = await dataSource.findProductById(e.target.dataset.id);
+    if (product) {
+      addProductToCart(product);
+    } else {
+      // eslint-disable-next-line no-console
+      console.error('Product not found');
+    }
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error adding to cart:', error);
+    alert('Failed to add product to cart');
+  }
+}
+
+async function init() {
+  try {
+    const mainEl = qs('main');
+    mainEl.innerHTML = '<p>Loading product details...</p>';
+    const productId = getParam('id');
+    if (!productId) {
+      mainEl.innerHTML = '<p>Product not found.</p>';
+      return;
+    }
+    const product = await dataSource.findProductById(productId);
+    if (!product) {
+      mainEl.innerHTML = '<p>Product not found.</p>';
+      return;
+    }
+    mainEl.innerHTML = productDetailsTemplate(product);
+    document
+      .getElementById('addToCart')
+      .addEventListener('click', addToCartHandler);
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error loading product:', error);
+    const mainEl = qs('main');
+    mainEl.innerHTML = '<p>Error loading product. Please try again later.</p>';
+  }
+}
+
+init();
