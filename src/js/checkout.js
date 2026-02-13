@@ -15,6 +15,7 @@ async function init() {
       form.addEventListener('submit', handleSubmit);
     }
   } catch (error) {
+    /* eslint-disable-next-line no-console */
     console.error('Error initializing checkout:', error);
   }
 }
@@ -51,6 +52,7 @@ async function handleSubmit(e) {
       alert('Order failed. Please try again.');
     }
   } catch (error) {
+    /* eslint-disable-next-line no-console */
     console.error('Error submitting order:', error);
     alert('Error placing order. Please try again.');
   }

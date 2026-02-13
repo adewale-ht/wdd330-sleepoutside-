@@ -2,7 +2,7 @@ function convertToJson(res) {
   if (res.ok) {
     return res.json();
   } else {
-    throw new Error("Bad Response");
+    throw new Error('Bad Response');
   }
 }
 
@@ -32,19 +32,14 @@ export default class ExternalServices {
       body: JSON.stringify(payload),
     };
 
-    try {
-      const response = await fetch(
-        'http://wdd330-backend.onrender.com/checkout',
-        options
-      );
-      if (response.ok) {
-        return await response.json();
-      } else {
-        throw new Error('Checkout failed');
-      }
-    } catch (error) {
-      console.error('Error during checkout request:', error);
-      throw error;
+    const response = await fetch(
+      'http://wdd330-backend.onrender.com/checkout',
+      options
+    );
+    if (response.ok) {
+      return await response.json();
+    } else {
+      throw new Error('Checkout failed');
     }
   }
 }

@@ -89,14 +89,9 @@ class CheckoutProcess {
   }
 
   async checkout(formElement) {
-    try {
-      const orderData = this.formDataToJSON(formElement);
-      const response = await ExternalServices.checkout(orderData);
-      return response;
-    } catch (error) {
-      console.error('Error during checkout:', error);
-      throw error;
-    }
+    const orderData = this.formDataToJSON(formElement);
+    const response = await ExternalServices.checkout(orderData);
+    return response;
   }
 }
 
